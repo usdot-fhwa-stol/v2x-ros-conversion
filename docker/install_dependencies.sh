@@ -47,7 +47,8 @@ else
     APT_CODENAME="develop"
 fi
 # add the STOL APT repository
-echo "deb [trusted=yes] http://s3.amazonaws.com/stol-apt-repository ${APT_CODENAME} ${DISTRIB_CODENAME} " | sudo tee /etc/apt/sources.list.d/stol-apt-repository.list
+sudo install -m 644 "$(dirname "$0")/stol-apt-repository.gpg" /usr/share/keyrings/stol-apt-repository.gpg
+echo "deb [signed-by=/usr/share/keyrings/stol-apt-repository.gpg] https://s3.amazonaws.com/stol-apt-repository ${APT_CODENAME} ${DISTRIB_CODENAME} " | sudo tee /etc/apt/sources.list.d/stol-apt-repository.list
 
 sudo apt-get update
 
