@@ -47,9 +47,13 @@ else
     APT_CODENAME="develop"
 fi
 # add the STOL APT repository
-echo "deb [trusted=yes] http://s3.amazonaws.com/stol-apt-repository ${APT_CODENAME} ${DISTRIB_CODENAME} " | sudo tee /etc/apt/sources.list.d/stol-apt-repository.list
+# Download the STOL APT public key from the shared actions repository.
+sudo curl -fsSL https://raw.githubusercontent.com/usdot-fhwa-stol/actions/main/add-stol-apt-repository/stol-apt-repository.gpg \
+    -o /usr/share/keyrings/stol-apt-repository.gpg
+sudo chmod a+r /usr/share/keyrings/stol-apt-repository.gpg
+echo "deb [signed-by=/usr/share/keyrings/stol-apt-repository.gpg] https://s3.amazonaws.com/stol-apt-repository ${APT_CODENAME} ${DISTRIB_CODENAME} " | sudo tee /etc/apt/sources.list.d/stol-apt-repository.list
 
-sudo apt-get update
-
+# Continue with available package lists if an external APT repository is unavailable.
+sudo apt-get update || echo "WARNING: apt-get update reported errors; continuing with the package lists it fetched"
 # install all things needed for deployment, always done
 sudo apt-get install -y stol-j2735-2024-carma-1
